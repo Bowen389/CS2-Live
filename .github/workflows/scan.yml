@@ -32,7 +32,7 @@ jobs:
       - name: Determine scan mode
         id: route
         env:
-          HAS_KEY: ${{ secrets.FIREPULSE_API_KEY != '' }}
+          HAS_KEY: ${{ secrets.CSQAQ_TOKEN != '' }}
           MANUAL: ${{ inputs.quote != '' }}
         run: |
           if [ "$MANUAL" = "true" ]; then
@@ -42,9 +42,10 @@ jobs:
           else
             mode=check
             echo '## 实时行情未接通' >> "$GITHUB_STEP_SUMMARY"
-            echo '缺少 FIREPULSE_API_KEY，未更新实时信号。可手工试算，或使用已绑定出口 IP 的电脑运行本地扫描。云端取数需同时配置密钥和允许的出口 IP。' >> "$GITHUB_STEP_SUMMARY"
-            echo '::notice::FIREPULSE_API_KEY 未配置，跳过实时取数。'
+            echo '请在本仓库添加 CSQAQ_TOKEN。Firepulse 历史样例仅供离线验证。' >> "$GITHUB_STEP_SUMMARY"
+            echo '::notice::CSQAQ_TOKEN 未配置，跳过实时取数。'
           fi
+          echo "CSQAQ mode=$mode"
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
   verify:
     name: Verify signal history and replay
@@ -83,38 +84,15 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   scan:
-    name: Fetch live quote and publish report
     needs: [prepare, verify]
     if: needs.prepare.outputs.mode == 'live'
-    runs-on: ${{ vars.FIREPULSE_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Read index and calculate provisional signals
+          persist-credentials: false
+      - name: Check CSQAQ market schema
         env:
-          FIREPULSE_API_KEY: ${{ secrets.FIREPULSE_API_KEY }}
-          FIREPULSE_DATE_RANGE: ${{ vars.FIREPULSE_DATE_RANGE }}
-          FIREPULSE_DATE_TYPE: ${{ vars.FIREPULSE_DATE_TYPE }}
-        run: node scan.js live
-      - name: Persist validated daily bars and dated snapshots
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- data/confirmed.csv logs/ out/latest.md out/latest.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update CS2 index observations"
-            git push
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CS2-index-dashboard
-          path: out/index.html
-          if-no-files-found: error
-          retention-days: 7
+          CSQAQ_TOKEN: ${{ secrets.CSQAQ_TOKEN }}
+        run: node csqaq.js
