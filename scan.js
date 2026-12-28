@@ -66,4 +66,4 @@ if(require.main===module)run(process.argv[2]||'demo',process.argv[3]).catch(e=>{
   const msg='本次未生成信号，历史文件仍为原时间的快照。'+e.message;
   console.error(msg);process.exitCode=1;
 });
-module.exports={summary,dashboard,manualQuote};
+module.exports={summary,dashboard,manualQuote,run};

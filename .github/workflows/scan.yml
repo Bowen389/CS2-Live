@@ -42,7 +42,7 @@ jobs:
           else
             mode=check
             echo '## 实时行情未接通' >> "$GITHUB_STEP_SUMMARY"
-            echo '本次没有 FIREPULSE_API_KEY，不会更新实时信号。可手工输入行情，或在仓库 Actions secrets 中添加密钥。' >> "$GITHUB_STEP_SUMMARY"
+            echo '缺少 FIREPULSE_API_KEY，未更新实时信号。可手工试算，或使用已绑定出口 IP 的电脑运行本地扫描。云端取数需同时配置密钥和允许的出口 IP。' >> "$GITHUB_STEP_SUMMARY"
             echo '::notice::FIREPULSE_API_KEY 未配置，跳过实时取数。'
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
@@ -86,7 +86,7 @@ jobs:
     name: Fetch live quote and publish report
     needs: [prepare, verify]
     if: needs.prepare.outputs.mode == 'live'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.FIREPULSE_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       contents: write

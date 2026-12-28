@@ -4,6 +4,15 @@
 
 独立运行，不读写 fable-ML。主视图是纯指数 1% 档，同时计算 11 个门槛。只生成研究提示，未连接账户，不会下单。样例采自 2026 年 12 月 28 日。打开文件不会自动获取最新数据。
 
+**自动取数需要同时满足两个条件**。按 [Firepulse 首次接入说明](https://doc.firepulse.com.cn/9033050m0)，需要在个人中心的 API 管理中申请令牌，并绑定运行设备的出口 IP。普通 GitHub 托管机的出口可能变化。若只有一台可加入白名单的电脑，建议直接运行本地扫描。
+
+## 在白名单设备上每半小时自动扫描
+
+1. [下载仓库压缩包](https://github.com/Bowen389/CS2-Live/archive/refs/heads/main.zip) 并解压。安装 [Node.js](https://nodejs.org/) 22 或 24。先在 Firepulse 个人中心为这台设备使用的公网出口 IP 授权。网络出口发生变化时需重新核对。
+2. Windows 用户双击 start_scan.cmd，在本机隐藏输入框填写 API 令牌。也可在当前终端临时设置 FIREPULSE_API_KEY，然后运行 node watch.js。无需把令牌放到 GitHub。
+3. 启动后立即扫描一次，接着在每小时第 7 和第 37 分钟尝试取数。保持电脑和窗口运行，按 Ctrl+C 停止。检查终端或 out/local-status.txt，成功后打开 out/index.html，刷新即可查看更新。未通过校验时保留旧报告和旧时间。
+4. 本地日志只写到本机，不会自动上传、发消息或交易。不要把本地密钥和私人记录提交到公开仓库。
+
 ## 不用密钥也能试算
 
 解压后用浏览器打开 demo/index.html。选上午或下午样本，或输入北京时间、昨收、日内最高、日内最低、当前点位。点击「重新试算」会重算全部门槛。点击「假设跌至 739.48」观察信号分歧，点击「还原快照」恢复。只在本地计算，不保存手工输入。
@@ -49,7 +58,9 @@ node scan.js live
 
 手工报价会展示在该次运行的摘要，交互页面放在 Artifacts 中。手工报价不会覆盖实时报告或进入实时日志。必须具备到报价前一日为止的完整已收日线。
 
-### 自动扫描
+### GitHub 定时扫描
+
+云端任务需要稳定且已获许可的出口 IP。普通 ubuntu-latest 运行器的地址会变。若已具备专用的 GitHub 托管固定出口，可将其标签写入仓库变量 FIREPULSE_RUNNER，并先绑定该出口。不建议放行整段共享云 IP，也不要把个人电脑注册为此公开仓库的自托管运行器。详见 [GitHub 托管运行器网络说明](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。如果没有合适的云端出口，使用上面的本地扫描即可。
 
 1. 在 [Actions secrets](https://github.com/Bowen389/CS2-Live/settings/secrets/actions) 添加名为 FIREPULSE_API_KEY 的仓库密钥。没有密钥时跳过自动取数。部署自检或空参数手工运行仅生成历史样例。
 2. 留空 quote 手动运行一次，检查最新行情时间、点位、高低、昨收。密钥配置后每小时第 7、37 分钟尝试自动扫描，调度可能延迟。设置仓库 Actions 变量 ENABLE_SCAN 为 false 可以暂停定时任务。

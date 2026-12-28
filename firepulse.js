@@ -9,6 +9,7 @@ async function post(path,body){
     method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
     headers:{'Api-Key':key,'Content-Type':'application/json'},body:JSON.stringify(body)
   });
+  check(res.status!==401&&res.status!==403,'请核对 Firepulse 令牌、接口权限及出口 IP 白名单，HTTP '+res.status);
   check(res.ok,'Firepulse 请求失败，HTTP '+res.status);
   const x=await res.json();
   check([0,200,'0','200'].includes(x.code)&&x.data,'请核对接口权限、参数与响应状态');

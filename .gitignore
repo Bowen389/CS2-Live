@@ -4,3 +4,4 @@
 offline/
 out/index.html
 node_modules/
+out/local-status.txt

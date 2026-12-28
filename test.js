@@ -82,3 +82,9 @@ assert.deepEqual(C.quote(manualQuote('2026-12-28 09:46 752.92 752.91 750.68 750.
 assert.throws(()=>manualQuote('2026-12-28 09:46 752.92 752.91 750.68 600'));
 assert.throws(()=>manualQuote('2026-12-28 09:46 752.92 752.91 750.68 750.97 unexpected'));
 console.log('通过 • 手工报价时间与高低点校验');
+const {nextDelay}=require('./watch');
+for(const [input,expected] of [['00:00','00:07'],['15:07','15:37'],['21:42','22:07'],['23:58','00:07']]){
+  const now=C.clock('2026-12-28T'+input+'+08:00');
+  assert.equal(C.cn(now+nextDelay(now)).slice(11,16),expected);
+}
+console.log('通过 • 本地半小时调度与跨日切换');
