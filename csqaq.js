@@ -1,9 +1,9 @@
 'use strict';
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-async function request(path,method='GET'){
+async function request(path,method='GET',body){
  const token=process.env.CSQAQ_TOKEN?.trim();
  if(!token)throw Error('缺少 CSQAQ_TOKEN');
- const r=await fetch('https://api.csqaq.com/api/v1/'+path,{method,redirect:'error',headers:{ApiToken:token},signal:AbortSignal.timeout(25000)});
+ const r=await fetch('https://api.csqaq.com/api/v1/'+path,{method,redirect:'error',body:JSON.stringify(body),headers:{ApiToken:token,...(body?{'Content-Type':'application/json'}:{})},signal:AbortSignal.timeout(25000)});
  if(!r.ok)throw Error(path+' HTTP '+r.status);
  const x=await r.json().catch(()=>null);
  if(!x||+x.code!==200)throw Error(path+' code '+Number(x?.code));
@@ -70,12 +70,21 @@ async function main(){
  const f=C.verified(C.csv(fs.readFileSync('data/confirmed.csv','utf8')));
  const note=compare(h,f);
  const dir='logs/csqaq',update=L.put(dir,r);
- const md=summary(r,'CSQAQ 饰品指数 · API 实采',update,L.audit(dir,h))+'\n已收日线 '+h[0].date+' 至 '+h.at(-1).date+'，共 '+h.length+' 根。本报告仅用 CSQAQ 计算，旧站数据仅供对照。\n\n'+note+'\n';
+ const R=require('./radar'),folder=dir+'/v2';
+ const hits=R.radar(h,r.b);
+ let breadth;
+ try{breadth=await R.sample(request,folder,r.b.date,pause)}
+ catch{breadth={count:0,start:r.local,end:C.cn(Date.now()),ref:C.plus(r.b.date,-3),pass:null,status:'快照读写失败'}}
+ const monitor={local:r.local,price:r.b.close,hits,breadth};
+ fs.mkdirSync(folder,{recursive:true});
+ fs.appendFileSync(folder+'/'+r.b.date+'.jsonl',JSON.stringify(monitor)+'\n');
+ if(hits.length)console.log('::notice::接近或触发买卖点，请手动复核 Firepulse');
+ const md=R.report(monitor)+summary(r,'CSQAQ 饰品指数 · API 实采',update,L.audit(dir,h))+'\n已收日线 '+h[0].date+' 至 '+h.at(-1).date+'，共 '+h.length+' 根。本报告仅用 CSQAQ 计算，旧站数据仅供对照。\n\n'+note+'\n';
  fs.mkdirSync('out',{recursive:true});
  fs.writeFileSync('data/csqaq.csv',C.csvOut(h));
  fs.writeFileSync('out/latest.md',md);
  fs.writeFileSync('out/index.html',require('./scan').dashboard(h,q,'CSQAQ 饰品指数 · API 快照'));
- fs.writeFileSync('out/latest.json',JSON.stringify({q,levels:r.levels,prior:r.prior},(key,v)=>key==='events'?undefined:v,2));
+ fs.writeFileSync('out/latest.json',JSON.stringify({q,monitor,levels:r.levels,prior:r.prior},(key,v)=>key==='events'?undefined:v,2));
  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,md);
  console.log('CSQAQ 试算完成',r.local,r.b.close,r.levels[0].raw.text);
 }

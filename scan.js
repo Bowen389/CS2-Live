@@ -17,7 +17,7 @@ function summary(r,label,update,audit){
   for(const l of m.held)lines.push('- 若现在收盘，'+l.rule+' 仓的跟踪防线为 '+l.stop.toFixed(3)+'，按模拟入场后的最高收盘计算。');
   for(const x of m.pending)lines.push('- '+x.signal+' '+x.reason+'。若成立，预计 '+x.planned+' 收盘模拟执行。');
   for(const x of m.fills)lines.push('- '+x.signal+' 的'+(x.sign>0?'买入':'退出')+x.rule+' 信号于今日收盘模拟执行。');
-  lines.push('',r.v1?'V1 盘中试算为'+r.v1.raw.text:r.reason+'。仅显示纯指数判断。','',update,'',
+  lines.push('',r.v1?'V1 盘中试算为'+r.v1.raw.text:r.reason+'。旧版全历史广度缺失。下表为纯指数，实时广度见顶部。','',update,'',
     '| B 前段门槛 | 现价收盘 | 时间加权 |','|---|---|---|');
   for(const x of r.levels)lines.push('| '+(x.level?x.level+'%':'不限')+' | '+x.raw.text+' | '+x.alt+' |');
   if(audit.length){

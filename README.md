@@ -1,5 +1,11 @@
 # CS2-Live · CSQAQ 饰品指数
 
+## Firepulse 手动复核提醒
+
+看 [最新扫描](out/latest.md) 顶部或 Actions 摘要。每半小时计划扫描，指数按 1% 档重放，价格上下 1% 每隔 0.05% 试算一次，现价触发为 100 分，每远一步扣一分。80 分起提示手动复核，其他条件或模拟仓位不允许触发时不评分。试算点只是网格近似。无自动 Firepulse 请求、私信和交易。
+
+V2 用 fable-ML/firepulse_universe.json 固定的 816 个名称，每轮 17 批查询悠悠在售价，剔除无在售或无报价项。北京时间 23 点内最后一次有效采样近似收盘，严格匹配三天前，缺日不顺延。快照及提醒在 logs/csqaq/v2。单品行情源时延未知。买入要求至少 500 对且上涨比例达到 55%。V2 只过滤当次买点，模拟持仓和退出沿用纯指数，不是独立组合。旧 V1 缺历史广度不影响 V2。交互曲线仍为纯指数。离线测试运行 node test_radar.js。
+
 [最新报告和双站节点对比](out/latest.md) · [Actions 扫描记录和交互曲线](https://github.com/Bowen389/CS2-Live/actions/workflows/scan.yml) · [已收日线](data/csqaq.csv) · [盘中日志](logs/csqaq)
 
 GitHub 实时任务使用 CSQAQ 饰品指数 1。每小时第 17、47 分钟计划扫描，避开 Whale 原定的第 7 分钟。调度可能延迟。共用令牌时绑定出口可能相互影响，建议使用独立令牌。仓库变量 ENABLE_SCAN 设为 false 暂停定时任务。
