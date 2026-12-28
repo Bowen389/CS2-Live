@@ -1,0 +1,6 @@
+*.tmp
+.env
+.env.*
+offline/
+out/index.html
+node_modules/
