@@ -88,3 +88,11 @@ for(const [input,expected] of [['00:00','00:07'],['15:07','15:37'],['21:42','22:
   assert.equal(C.cn(now+nextDelay(now)).slice(11,16),expected);
 }
 console.log('通过 • 本地半小时调度与跨日切换');
+const blocked=F.responseError(403,{message:'IP 192.0.2.1 不在白名单 secret-marker'},'');
+assert.match(blocked.message,/IP 限制/);
+assert.doesNotMatch(blocked.message,/192\.0\.2|secret-marker/);
+assert.match(F.responseError(403,{reason:'IP_NOT_IN_WHITELIST'},'').message,/IP 限制/);
+assert.match(F.responseError(403,{reason:'invalid api key'},'').message,/令牌或密钥问题/);
+assert.match(F.responseError(403,null,'<html>Forbidden</html>').message,/收到网页/);
+assert.match(F.responseError(403,{message:'Forbidden'},'').message,/未能确认/);
+console.log('通过 • 服务拒绝分类与日志脱敏');

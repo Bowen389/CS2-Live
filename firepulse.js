@@ -2,17 +2,43 @@
 const C=require('./engine');
 const {check}=C;
 const base='https://open.firepulse.com.cn/open/v1/';
+// Only emit fixed classifications. Never log payloads, request headers, credentials or addresses.
+function responseError(status,payload,raw){
+  const kind=payload && typeof payload==='object'?'JSON':/<(?:!doctype\s+)?html/i.test(raw)?'HTML':'其他格式';
+  const message=kind==='JSON'?[payload.reason,payload.message,payload.msg,payload.error,payload.detail,payload.data?.message].filter(x=>typeof x==='string').join(' '):String(raw).slice(0,2048);
+  let reason='接口拒绝或响应无效，未能确认具体原因';
+  if(/白名单|白名單|allow[\s_-]?list|white[\s_-]?list|ip.{0,20}(不在|未绑定|未配置|未授权|未设置|不匹配|限制|不允许|无权|不合法|not allowed|not authorized|not permitted|denied|mismatch)|ip[\s_-]?(forbidden|unbound|invalid|restricted|unauthorized)/i.test(message))
+    reason='服务端明确提示 IP 限制，检查 Firepulse API 管理中的出口 IP 白名单';
+  else if(/已过期|过期|expired/i.test(message))
+    reason='服务端提示凭据过期，请在 Firepulse 重新核对令牌有效期';
+  else if(/无效.{0,8}(令牌|密钥)|令牌|密钥|api[\s_-]?key|invalid[\s_-]?token|token.{0,16}(invalid|无效|错误|不存在)|unauthenticated/i.test(message))
+    reason='服务端提示令牌或密钥问题，请核对 Firepulse 令牌及权限';
+  else if(/rate[\s_-]?limit|too many|频率|限流|配额/i.test(message)||status===429)
+    reason='服务端提示频率或配额限制';
+  else if(/无权限|没有权限|接口未授权|权限不足|permission denied|insufficient permissions/i.test(message))
+    reason='服务端提示接口权限不足';
+  else if(kind==='HTML')
+    reason='收到网页而非 API 的 JSON 响应，无法据此认定密钥或白名单有误';
+  return new Error('[Firepulse] HTTP '+status+' · '+kind+' · '+reason);
+}
 async function post(path,body){
   const key=process.env.FIREPULSE_API_KEY?.trim();
   check(key,'缺少 FIREPULSE_API_KEY。离线可运行 node scan.js demo');
-  const res=await fetch(base+path,{
-    method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
-    headers:{'Api-Key':key,'Content-Type':'application/json'},body:JSON.stringify(body)
-  });
-  check(res.status!==401&&res.status!==403,'请核对 Firepulse 令牌、接口权限及出口 IP 白名单，HTTP '+res.status);
-  check(res.ok,'Firepulse 请求失败，HTTP '+res.status);
-  const x=await res.json();
-  check([0,200,'0','200'].includes(x.code)&&x.data,'请核对接口权限、参数与响应状态');
+  check(/^[\x21-\x7e]+$/.test(key),'密钥含空格或非英文可见字符，请检查是否误填了说明或多行文本');
+  let res;
+  try {
+    res=await fetch(base+path,{
+      method:'POST',redirect:'error',signal:AbortSignal.timeout(20000),
+      headers:{'Api-Key':key,'Content-Type':'application/json'},body:JSON.stringify(body)
+    });
+  } catch {
+    throw new Error('[Firepulse] 请求未取得 HTTP 响应，请检查网络与服务状态');
+  }
+  const raw=await res.text();
+  let x;
+  try { x=JSON.parse(raw); } catch { throw responseError(res.status,null,raw); }
+  if(!res.ok||![0,200,'0','200'].includes(x?.code)||!x?.data)
+    throw responseError(res.status,x,raw);
   return x.data;
 }
 function fromHome(data){
@@ -90,4 +116,4 @@ async function live(h){
   C.quote(q,Date.now());
   return {rows,q};
 }
-module.exports={fromHome,reconcile,live};
+module.exports={fromHome,reconcile,live,responseError};
