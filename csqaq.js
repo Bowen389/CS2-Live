@@ -15,14 +15,60 @@ async function collect(){
  await pause(1600);
  const k=await request('sub/kline?id=1&type=1day');
  await pause(1600);
- const info=await request('sub_data?id=1&type=daily');
- return {k,info};
+ const home=await request('current_data?type=init');
+ const item=home.sub_index_data.find(v=>+v.id===1);
+ if(!item||!(item.name==='饰品指数'||item.name_key==='init'))throw Error('无法确认 CSQAQ 饰品指数');
+ return {k,item};
 }
-function shape(x,depth=0){
- if(depth>3)return typeof x;
- if(Array.isArray(x))return [x.length,shape(x.at(-1),depth+1)];
- if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).filter(k=>/^[A-Za-z_]{1,30}$/.test(k)).slice(0,35).map(k=>[k,shape(x[k],depth+1)]));
- return typeof x;
+const C=require('./engine'),fs=require('node:fs'),L=require('./ledger'),{summary}=require('./scan');
+function day(t){
+ const s=String(t).trim().replaceAll('/','-');
+ if(/^\d{4}-\d\d-\d\d$/.test(s))return C.plus(s,0);
+ return C.cn(C.clock(s)).slice(0,10);
 }
-if(require.main===module)collect().then(x=>console.log('CSQAQ schema',JSON.stringify(shape(x)))).catch(e=>{console.error('CSQAQ 获取失败',e.message.slice(0,80));process.exitCode=1});
-module.exports={collect,shape};
+function normalize({k,item},now){
+ const t=C.clock(item.updated_at),date=C.cn(t).slice(0,10);
+ const bars=k.map(x=>({date:day(x.t),high:+x.h,low:+x.l,close:+x.c})).filter(x=>x.date<date).sort((a,b)=>a.date.localeCompare(b.date));
+ let i=bars.length-1;
+ while(i>0&&C.plus(bars[i-1].date)===bars[i].date)i--;
+ const h=C.verified(bars.slice(i));
+ C.check(C.plus(h.at(-1).date)===date,'日线未更新到昨日');
+ const q={source:'CSQAQ',index_id:1,asof:C.cn(t)+'+08:00',high:+item.high,low:+item.low,price:+item.market_index,previous_close:h.at(-1).close};
+ C.quote(q,now);
+ if(Number.isFinite(item.chg_num))C.check(Math.abs(q.price-q.previous_close-item.chg_num)<.06,'昨日收盘与涨跌点数不一致');
+ return {h,q};
+}
+function compare(h,f){
+ const start=[h[0].date,f[0].date].sort().at(-1),end=[h.at(-1).date,f.at(-1).date].sort()[0];
+ const both=[h,f].map(a=>a.filter(x=>x.date>=start&&x.date<=end));
+ if(both[0].length<220)return '共同日线不足 220 天，暂不比较。';
+ const from=both[0][169].date;
+ const events=both.map(a=>C.replay(a,1).events.filter(e=>e.signal>=from));
+ const lines=['## CSQAQ 与 Firepulse 同日信号核对','',start+' 至 '+end+' 同日起算，前 169 日预热。从 '+from+' 起统计 1% 档纯指数信号，按日期、买卖方向、A/B 批次匹配。','',
+ '| 信号 | CSQAQ | Firepulse | 同日 |','|---|---:|---:|---:|'];
+ for(const rule of ['A','B'])for(const sign of [1,-1]){
+  const [a,b]=events.map(es=>es.filter(e=>e.rule===rule&&e.sign===sign).map(e=>e.signal));
+  lines.push('| '+rule+(sign>0?' 买':' 卖')+' | '+a.length+' | '+b.length+' | '+a.filter(d=>b.includes(d)).length+' |');
+ }
+ for(let i=0;i<2;i++)lines.push('',(i?'Firepulse':'CSQAQ')+' 最近信号 '+events[i].slice(-6).map(x=>x.signal+' '+x.rule+(x.sign>0?'买':'卖')).join('、'));
+ return lines.join('\n');
+}
+async function main(){
+ const data=await collect(),{k,item}=data;
+ const safe=t=>String(t).replace(/[^0-9TZ:+. -]/g,'').slice(0,30);
+ console.log('CSQAQ 行情核验',safe(item.updated_at),+item.market_index,+item.high,+item.low,+item.chg_num,k.length,[...k.slice(0,2),...k.slice(-2)].map(x=>safe(x.t)+'/'+Number(x.c)).join(' '));
+ const {h,q}=normalize(data,Date.now());
+ const r=C.scan(h,q,Date.now());
+ const f=C.verified(C.csv(fs.readFileSync('data/confirmed.csv','utf8')));
+ const note=compare(h,f);
+ const dir='logs/csqaq',update=L.put(dir,r);
+ const md=summary(r,'CSQAQ 饰品指数 · API 实采',update,L.audit(dir,h))+'\n已收日线 '+h[0].date+' 至 '+h.at(-1).date+'，共 '+h.length+' 根。本报告仅用 CSQAQ 计算，旧站数据仅供对照。\n\n'+note+'\n';
+ fs.mkdirSync('out',{recursive:true});
+ fs.writeFileSync('data/csqaq.csv',C.csvOut(h));
+ fs.writeFileSync('out/latest.md',md);
+ fs.writeFileSync('out/latest.json',JSON.stringify({q,levels:r.levels,prior:r.prior},(key,v)=>key==='events'?undefined:v,2));
+ if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,md);
+ console.log('CSQAQ 试算完成',r.local,r.b.close,r.levels[0].raw.text);
+}
+if(require.main===module)main().catch(e=>{console.error('CSQAQ 停止更新',e.message.slice(0,100));process.exitCode=1});
+module.exports={normalize,compare};

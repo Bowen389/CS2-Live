@@ -52,7 +52,7 @@ const Cycle=(()=>{
     return 'date,high,low,close,n,up\n'+h.map(b=>[b.date,b.high,b.low,b.close,b.n??'',b.up??''].join(',')).join('\n')+'\n';
   }
   function quote(q,now){
-    check(+q.index_id===11,'仅支持 Firepulse 综合指数 11');
+    check(q.source==='CSQAQ'?+q.index_id===1:+q.index_id===11,'指数来源与编号不符');
     const t=clock(q.asof),local=cn(t),d=local.slice(0,10);
     if(now!==undefined){
       check(cn(now).slice(0,10)===d,'行情不是北京时间当天');
