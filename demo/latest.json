@@ -1,0 +1,530 @@
+{
+  "t": 1798442760000,
+  "local": "2026-12-28T15:26:00",
+  "b": {
+    "date": "2026-12-28",
+    "high": 752.91,
+    "low": 748.44,
+    "close": 748.44
+  },
+  "y": 752.92,
+  "f": 0.6430555555555556,
+  "levels": [
+    {
+      "level": 1,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 1.5,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 2,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 2.1,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 2.5,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 3,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 4,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 4.5,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 5,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 6,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    },
+    {
+      "level": 0,
+      "raw": {
+        "date": "2026-12-28",
+        "text": "维持 B",
+        "held": [
+          {
+            "rule": "B",
+            "filled": "2026-12-19",
+            "px": 687.18,
+            "peak": 770.3,
+            "stop": 739.4879999999999,
+            "exitDue": null
+          }
+        ],
+        "signals": [],
+        "fills": [],
+        "pending": [],
+        "view": {
+          "ema12": 721.9557342365978,
+          "ema20": 699.840187985814,
+          "ema144": 733.1790384628583,
+          "ema169": 752.5908577494109,
+          "hi2": 776.8,
+          "hi5": 777.66,
+          "r3": -0.02837855381020371,
+          "accel": false,
+          "leg": 0.14346809800017324,
+          "retrace": 0.28614530533429783,
+          "long": false,
+          "trend": true,
+          "ready": true,
+          "blocked": true,
+          "pull": false,
+          "repair": false,
+          "ext": 770.7674800000001,
+          "momentumLine": 717.1404131887065
+        }
+      },
+      "weighted": 750.0391111111111,
+      "alt": "维持 B",
+      "same": true
+    }
+  ],
+  "v1": null,
+  "reason": "自 2026-12-26 起存在三日广度缺口，V1 暂停",
+  "prior": {
+    "date": "2026-12-27",
+    "text": "维持 B",
+    "held": [
+      {
+        "rule": "B",
+        "filled": "2026-12-19",
+        "px": 687.18,
+        "peak": 770.3,
+        "stop": 739.4879999999999,
+        "exitDue": null
+      }
+    ],
+    "signals": [],
+    "fills": [],
+    "pending": [],
+    "view": {
+      "ema12": 717.1404131887065,
+      "ema20": 694.7244183001103,
+      "ema144": 732.9655984413598,
+      "ema169": 752.6402727226182,
+      "hi2": 777.66,
+      "hi5": 777.66,
+      "r3": 0.011567760744850997,
+      "accel": false,
+      "leg": 0.14346809800017324,
+      "retrace": 0.28614530533429783,
+      "long": false,
+      "trend": true,
+      "ready": true,
+      "blocked": true,
+      "pull": false,
+      "repair": false,
+      "ext": 770.7674800000001,
+      "momentumLine": 710.6350337684713
+    }
+  },
+  "through": "2026-12-27",
+  "count": 1440,
+  "source": "历史样本 · 网页读取时间，源时间未知",
+  "audit": []
+}
