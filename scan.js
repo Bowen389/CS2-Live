@@ -28,6 +28,12 @@ function summary(r,label,update,audit){
   return lines.join('\n');
 }
 function dashboard(rows,q,label){
+  if(q.source==='CSQAQ'){
+    const data=JSON.stringify({history:C.csvOut(rows),q,label}).replaceAll('<','\\u003c');
+    return read('page.html').replace('https://firepulse.com.cn/sector/11','https://csqaq.com/').replace('Firepulse 综合指数','CSQAQ 饰品指数')
+      .replace(/火脉综合指数历史转录.*?<\/p>/,'仅使用 CSQAQ 指数 1。时间为行情源更新时间。</p>')
+      .replace('/*ENGINE*/',()=>read('engine.js')).replace('/*DATA*/null',()=>data);
+  }
   const hist=rows.filter(b=>b.date<='2026-12-27');
   const data={history:C.csvOut(rows),q,label,am,pm,samples:C.intraday(hist,C.csv(read('examples/firepulse_4h.csv')))};
   const safe=JSON.stringify(data).replaceAll('<','\\u003c');
@@ -41,10 +47,10 @@ function manualQuote(text){
   C.quote(q);return q;
 }
 async function run(mode,input){
-  const h=C.verified(C.csv(read('data/confirmed.csv')));
+  const h=C.verified(C.csv(read(mode==='manual'?'data/csqaq.csv':'data/confirmed.csv')));
   C.check(['live','demo','read','manual'].includes(mode),'用法 node scan.js demo | live | manual | read <快照.json>');
   const live=mode==='live';
-  const {rows,q}=live?await F.live(h):{rows:h,q:mode==='manual'?manualQuote(process.env.MANUAL_QUOTE):mode==='read'?JSON.parse(fs.readFileSync(input,'utf8')):pm};
+  const {rows,q}=live?await F.live(h):{rows:h,q:mode==='manual'?{...manualQuote(process.env.MANUAL_QUOTE),source:'CSQAQ',index_id:1}:mode==='read'?JSON.parse(fs.readFileSync(input,'utf8')):pm};
   const r=C.scan(rows,q,live?Date.now():undefined);
   const label=live?'API 采样 · 静态报告':mode==='manual'?'手工情景 · 不写入实时日志':mode==='demo'?'历史样本 · 网页读取时间，源时间未知':'本地快照 · 未验证实时性';
   const out=file(live?'out':mode==='demo'?'demo':'offline');

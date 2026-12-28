@@ -1,71 +1,13 @@
-# CS2 综合指数盘中试算
+# CS2-Live · CSQAQ 饰品指数
 
-[查看实时报告](out/latest.md)　·　[扫描与运行记录](https://github.com/Bowen389/CS2-Live/actions/workflows/scan.yml)　·　[历史样例](demo/latest.md)　·　[下载离线试算页](https://raw.githubusercontent.com/Bowen389/CS2-Live/main/demo/index.html)
+[最新报告和双站节点对比](out/latest.md) · [Actions 扫描记录和交互曲线](https://github.com/Bowen389/CS2-Live/actions/workflows/scan.yml) · [已收日线](data/csqaq.csv) · [盘中日志](logs/csqaq)
 
-独立运行，不读写 fable-ML。主视图是纯指数 1% 档，同时计算 11 个门槛。只生成研究提示，未连接账户，不会下单。样例采自 2026 年 12 月 28 日。打开文件不会自动获取最新数据。
+GitHub 实时任务使用 CSQAQ 饰品指数 1。每小时第 17、47 分钟计划扫描，避开 Whale 原定的第 7 分钟。调度可能延迟。共用令牌时绑定出口可能相互影响，建议使用独立令牌。仓库变量 ENABLE_SCAN 设为 false 暂停定时任务。
 
-**自动取数需要同时满足两个条件**。按 [Firepulse 首次接入说明](https://doc.firepulse.com.cn/9033050m0)，需要在个人中心的 API 管理中申请令牌，并绑定运行设备的出口 IP。普通 GitHub 托管机的出口可能变化。若只有一台可加入白名单的电脑，建议直接运行本地扫描。
-
-## 在白名单设备上每半小时自动扫描
-
-1. [下载仓库压缩包](https://github.com/Bowen389/CS2-Live/archive/refs/heads/main.zip) 并解压。安装 [Node.js](https://nodejs.org/) 22 或 24。先在 Firepulse 个人中心为这台设备使用的公网出口 IP 授权。网络出口发生变化时需重新核对。
-2. Windows 用户双击 start_scan.cmd，在本机隐藏输入框填写 API 令牌。也可在当前终端临时设置 FIREPULSE_API_KEY，然后运行 node watch.js。无需把令牌放到 GitHub。
-3. 启动后立即扫描一次，接着在每小时第 7 和第 37 分钟尝试取数。保持电脑和窗口运行，按 Ctrl+C 停止。检查终端或 out/local-status.txt，成功后打开 out/index.html，刷新即可查看更新。未通过校验时保留旧报告和旧时间。
-4. 本地日志只写到本机，不会自动上传、发消息或交易。不要把本地密钥和私人记录提交到公开仓库。
-
-## 不用密钥也能试算
-
-解压后用浏览器打开 demo/index.html。选上午或下午样本，或输入北京时间、昨收、日内最高、日内最低、当前点位。点击「重新试算」会重算全部门槛。点击「假设跌至 739.48」观察信号分歧，点击「还原快照」恢复。只在本地计算，不保存手工输入。
-
-可计算已收历史中任一充分预热的日期，或最后一根已收日线的下一天。自带日线到 2026-12-27，未补齐日线时最多试算到 12 月 28 日。跨日时可在「更新已收日线」导出 CSV，追加同一来源正式公布的日高、日低、收盘后再载入完整文件。不要用最后一次盘中价填补缺失日线。
-
-## 命令行
-
-推荐 Node.js 22 或 24，只用标准库。进入项目根目录运行。
-
-~~~sh
-node test.js
-node test_ui.js
-node scan.js demo
-node scan.js read examples/quote.json
-node scan.js live
-~~~
-
-- demo 重建样例。read 从本地 JSON 读取快照，字段见 examples/quote.json。可选 n 和 up 须为相同样本池的三日可比数及三日上涨数。read 仅回放，不校验相对于当前时刻的时效，不写正式日志，结果存入 offline 目录。
-- live 从环境变量 FIREPULSE_API_KEY 取授权。无密钥、跨日、源时间晚于当前、源报价落后超过 15 分钟、指数不一致、昨收不一致、K 线断档或格式无法校验时停止。失败不会产出新信号，旧文件保留原时间。使用前先看最近一次运行状态和行情时间。
-- live 成功后查看 out/latest.md、out/index.html、out/latest.json。logs 目录按北京时间每天生成一个 JSONL 文件，逐份保留当时看到的信号。重复快照不追加，时间倒退、同一时刻报价冲突、日内极值回退均拒绝写入。后续正式日线到达后，日报复核最近 31 个有采样文件的日期，对照盘中首次观察、正式收盘以及是否有盘中信号未能保留。只统计有记录的时点。
-- 日线缓存 data/confirmed.csv 按日期升序排列。字段为 date,high,low,close,n,up。缺广度保留结尾两个空字段。纯指数计算不需要个体饰品价格。
-
-## 数据接口现状
-
-已验证网页样例和模拟响应。未使用用户密钥做联网联调。首次启动后需将输出与 [Firepulse 综合指数](https://firepulse.com.cn/sector/11) 当时的点位、日高、日低、昨收和日切时刻核对，并在下一日验证收线。
-
-- [首页大盘接口](https://doc.firepulse.com.cn/480321162e0) 读取 indexBasicInfo 的 id、latest_time、current_index、max_index、min_index、previous_day_index。只接收 id 11。完整时间无时区时按北京时间处理，缺少日期则拒绝。
-- [板块 K 线](https://doc.firepulse.com.cn/480321164e0) 仅在日线缺档时调用。文档示例没有明确数组列顺序，参数以示例中的 date_type=1 和 date_range=1 起步，尚未确认对应日线。可在仓库变量或环境变量 FIREPULSE_DATE_TYPE、FIREPULSE_DATE_RANGE 中设置实际日线参数。程序要求连续日期、最近三个已存日高低收与响应匹配、昨收核对成功且补齐数据唯一。校验不通过则暂停，手工补齐已确认的日线也能继续。不要把不同指数拼接。
-- 首页涨跌家数与旧版 V1 的三日广度不同，故不自动填入。V1 要求固定样本池中当天和三天前均有报价的数量至少 500，三日上涨占比至少 55%。自 2026-12-26 起样例没有这一口径，V1 暂停。若要恢复，请补齐所有缺口并提供当次可比数量。纯指数结果单独显示。
-
-## 在 GitHub 运行
-
-这是公开仓库。运行摘要、手动输入的行情、已收日线、自动扫描的信号和日志对外可见。请勿输入账户信息或在代码、运行参数、Issue 中粘贴密钥。此项目没有下单和外部推送功能。
-
-### 直接试算
-
-在 [CS2 index scan](https://github.com/Bowen389/CS2-Live/actions/workflows/scan.yml) 点击 Run workflow，选择 main。在 quote 栏依次输入北京时间的日期、时刻、昨收、日高、日低和现价，使用空格分隔。下面是一组历史示例。
-
-~~~text
-2026-12-28 15:26 752.92 752.91 748.44 748.44
-~~~
-
-手工报价会展示在该次运行的摘要，交互页面放在 Artifacts 中。手工报价不会覆盖实时报告或进入实时日志。必须具备到报价前一日为止的完整已收日线。
-
-### GitHub 定时扫描
-
-云端任务需要稳定且已获许可的出口 IP。普通 ubuntu-latest 运行器的地址会变。若已具备专用的 GitHub 托管固定出口，可将其标签写入仓库变量 FIREPULSE_RUNNER，并先绑定该出口。不建议放行整段共享云 IP，也不要把个人电脑注册为此公开仓库的自托管运行器。详见 [GitHub 托管运行器网络说明](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。如果没有合适的云端出口，使用上面的本地扫描即可。
-
-1. 在 [Actions secrets](https://github.com/Bowen389/CS2-Live/settings/secrets/actions) 添加名为 FIREPULSE_API_KEY 的仓库密钥。没有密钥时跳过自动取数。部署自检或空参数手工运行仅生成历史样例。
-2. 留空 quote 手动运行一次，检查最新行情时间、点位、高低、昨收。密钥配置后每小时第 7、37 分钟尝试自动扫描，调度可能延迟。设置仓库 Actions 变量 ENABLE_SCAN 为 false 可以暂停定时任务。
-3. 成功后查看 [报告](out/latest.md)、运行摘要和交互页面。首次跨日请核对日线参数和补档。流程遇到缺数或时间异常会停止，原有报告保留原时间，请以来源时间和最后一次取数任务状态为准。
-4. 自检通过只说明历史记录匹配。实时任务「Fetch live quote and publish report」成功并更新报告，才代表已收到有效行情。三日广度缺失时只运行纯指数版。
+1. 在仓库 Actions secrets 配置 CSQAQ_TOKEN。按官方接口绑定当次出口，再获取日线与行情时间。无需 Firepulse 密钥。仅使用截至昨日的 CSQAQ 日线，未收盘数据按最新报价试算，时间加权用于敏感性对照。指数非可成交资产，不下单。
+2. 在 Actions 中选 Run workflow，留空 quote 自动扫描。手动试算示例为 `2026-12-28 16:16 1388.49 1389.82 1383.33 1388.27`，依次填北京日期、时间、昨收、最高、最低和现价。公开参数不要填密钥。手工试算不写实时日志。
+3. 成功后从运行页 Artifacts 下载 CSQAQ-dashboard 并解压打开。报告以源时间为准，超过 15 分钟不发布。若运行失败，上一份报告可能已过期。
+4. 本地可运行 node csqaq.js。旧 demo 和原有 498 条回归测试属于 Firepulse，独立保留供对照。下方旧站说明仅适用于旧版本地工具，GitHub 不再调用 Firepulse。
 
 ## 计算和执行
 

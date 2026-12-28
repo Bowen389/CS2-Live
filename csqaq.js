@@ -58,6 +58,14 @@ async function main(){
  const safe=t=>String(t).replace(/[^0-9TZ:+. -]/g,'').slice(0,30);
  console.log('CSQAQ 行情核验',safe(item.updated_at),+item.market_index,+item.high,+item.low,+item.chg_num,k.length,[...k.slice(0,2),...k.slice(-2)].map(x=>safe(x.t)+'/'+Number(x.c)).join(' '));
  const {h,q}=normalize(data,Date.now());
+ const cache='data/csqaq.csv';
+ if(fs.existsSync(cache)){
+   const saved=C.verified(C.csv(fs.readFileSync(cache,'utf8')));
+   const overlap=h.find(x=>x.date===saved.at(-1).date);
+   C.check(overlap&&Math.abs(overlap.close-saved.at(-1).close)<0.011,'已收日线发生修订或缺少重叠，请复核');
+   const extra=h.filter(x=>x.date>saved.at(-1).date);
+   h.splice(0,h.length,...C.verified(saved.concat(extra)));
+ }
  const r=C.scan(h,q,Date.now());
  const f=C.verified(C.csv(fs.readFileSync('data/confirmed.csv','utf8')));
  const note=compare(h,f);
@@ -66,6 +74,7 @@ async function main(){
  fs.mkdirSync('out',{recursive:true});
  fs.writeFileSync('data/csqaq.csv',C.csvOut(h));
  fs.writeFileSync('out/latest.md',md);
+ fs.writeFileSync('out/index.html',require('./scan').dashboard(h,q,'CSQAQ 饰品指数 · API 快照'));
  fs.writeFileSync('out/latest.json',JSON.stringify({q,levels:r.levels,prior:r.prior},(key,v)=>key==='events'?undefined:v,2));
  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,md);
  console.log('CSQAQ 试算完成',r.local,r.b.close,r.levels[0].raw.text);

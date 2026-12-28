@@ -137,7 +137,7 @@ function setQuote(q,label){
   render(q,label);
 }
 $('form').onsubmit=e=>{
-  e.preventDefault();render({index_id:11,asof:$('at').value,price:$('px').value,high:$('hi').value,low:$('lo').value,previous_close:$('prev').value},'手工情景 · 未连接实时行情');
+  e.preventDefault();render({index_id:DATA.q.index_id,source:DATA.q.source,asof:$('at').value,price:$('px').value,high:$('hi').value,low:$('lo').value,previous_close:$('prev').value},'手工情景 · 未连接实时行情');
 };
 $('form').oninput=()=>{$('err').textContent='输入已变更，点击重新试算。';$('hero').textContent='参数已变更，等待重新试算。';$('result').hidden=true;};
 $('file').onchange=async e=>{
@@ -157,6 +157,11 @@ $('am').onclick=()=>setQuote(DATA.am,'历史样本 · 网页 K 线标时');
 $('pm').onclick=()=>setQuote(DATA.pm,'历史样本 · 网页读取时间，源时间未知');
 $('risk').onclick=()=>setQuote({...DATA.pm,price:739.48,low:739.48},'假设情景 · 非真实报价');
 $('reset').onclick=()=>{historyRows=Cycle.verified(Cycle.csv(DATA.history));coverage();setQuote(DATA.q,DATA.label);};
+if(DATA.q.source==='CSQAQ'){
+  for(const k of ['am','pm','risk'])$(k).hidden=true;
+  $('cards').closest('section').hidden=true;
+  $('file').closest('details').hidden=true;
+}else{
 const points=DATA.samples;
 $('cards').innerHTML=[0,6].map(i=>'<div><h3>'+points[i].date+'</h3>'+table(['结束时间','指数','现价试算','时间加权'],points.slice(i,i+6).map((p,j)=>({
   on:j===5,cells:[p.end===24?'24:00':'<button class="pick" data-id="'+(i+j)+'">'+String(p.end).padStart(2,'0')+':00</button>',fmt(p.close),p.raw,fmt(p.weighted)+' · '+p.alt]
@@ -166,5 +171,6 @@ for(const btn of document.querySelectorAll('.pick'))btn.onclick=()=>{
   if(!y){$('err').textContent='缺少历史昨收';return;}
   setQuote({index_id:11,asof:p.date+'T'+String(p.end).padStart(2,'0')+':00:00+08:00',price:p.close,high:p.high,low:p.low,previous_close:y.close},'历史回放 · 四小时段末');window.scrollTo(0,0);
 };
+}
 $('reset').click();
 </script></body></html>

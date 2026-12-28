@@ -11,11 +11,11 @@ on:
   workflow_dispatch:
     inputs:
       quote:
-        description: '可选，依次填 北京日期 时间 昨收 日高 日低 现价，示例 2026-12-28 15:26 752.92 752.91 748.44 748.44。留空读 API。不要填密钥。'
+        description: '可选，依次填 北京日期 时间 昨收 日高 日低 现价，示例 2026-12-28 16:16 1388.49 1389.82 1383.33 1388.27。留空读 API。不要填密钥。'
         type: string
         required: false
   schedule:
-    - cron: '7,37 * * * *'
+    - cron: '17,47 * * * *'
 permissions:
   contents: read
 concurrency:
@@ -107,3 +107,8 @@ jobs:
             git commit -m "Record CSQAQ index and provisional signals"
             git push
           fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CSQAQ-dashboard
+          path: out/index.html
+          retention-days: 7
