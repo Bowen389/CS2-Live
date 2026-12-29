@@ -64,7 +64,7 @@ const Cycle=(()=>{
   }
 
   // 对应原 11 档波段复算程序的两套口径。转折必须等到右边第 2 根，信号标在确认当天。
-  function replay(bars,level=1,mode='Index'){
+  function replay(bars,level=1,mode='Index',observe){
     check(LEVELS.includes(level)&&['Index','V1'].includes(mode),'档位或策略名称无效');
     const p=[],hi=[],lo=[],ema={12:[],20:[],144:[],169:[]};
     const turns=[],seen=new Set(),events=[],lots=[];
@@ -110,6 +110,8 @@ const Cycle=(()=>{
                retrace>=.236&&retrace<=.786&&price>hi2&&r3>0;
         }
       }
+      // Read-only observations before position, pending order and duplicate filters.
+      if(observe)observe({i,j,k,c,repair,pull,hi2,trend,accel});
       let busy=false;
       for(const q of [...lots]){
         if(q.due===i){q.sale.fill=d;lots.splice(lots.indexOf(q),1);busy=true;}

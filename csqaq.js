@@ -71,11 +71,11 @@ async function main(){
  const note=compare(h,f);
  const dir='logs/csqaq',update=L.put(dir,r);
  const R=require('./radar'),folder=dir+'/v2';
- const hits=R.radar(h,r.b);
+ const hits=R.radar(h,r.b,true);
  let breadth;
  try{breadth=await R.sample(request,folder,r.b.date,pause)}
  catch{breadth={count:0,start:r.local,end:C.cn(Date.now()),ref:C.plus(r.b.date,-3),pass:null,status:'快照读写失败'}}
- const monitor={local:r.local,price:r.b.close,hits,breadth};
+ const monitor={local:r.local,price:r.b.close,hits,breadth,state:R.perspectives([...h,r.b]).state,position:r.levels[0].raw.text};
  fs.mkdirSync(folder,{recursive:true});
  fs.appendFileSync(folder+'/'+r.b.date+'.jsonl',JSON.stringify(monitor)+'\n');
  if(hits.length)console.log('::notice::接近或触发买卖点，请手动复核 Firepulse');

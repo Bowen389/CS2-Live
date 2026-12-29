@@ -21,3 +21,16 @@ const tmp=fs.mkdtempSync(require('node:os').tmpdir()+'/radar-');
  }
  console.log('radar OK');
 })().finally(()=>fs.rmSync(tmp,{recursive:true,force:true}));
+const history=R.perspectives(h);
+assert.deepEqual(history.original,C.replay(h));
+const flat=history.signals.filter(x=>x.scope==='flat');
+assert.equal(new Set(flat.map(x=>x.rule+x.pivot)).size,flat.length);
+for(const e of history.signals.filter(x=>x.scope==='restart')){
+ const i=h.findIndex(x=>x.date===e.date);
+ assert.deepEqual(R.perspectives(h.slice(0,i+1)).signals,history.signals.filter(x=>x.date<=e.date));
+ assert(flat.some(x=>x.rule==='B'&&x.date===e.date));
+}
+const day=h.findIndex(x=>x.date==='2025-06-25');
+const hits=R.radar(h.slice(0,day),h[day],true);
+assert.deepEqual(hits.filter(x=>!x.bp&&x.sign>0).map(x=>x.scope),['flat','restart']);
+assert(R.report({local:h[day].date,price:h[day].close,hits,state:history.state,position:'测试',breadth:{pass:null}}).includes('广度待核验'));
