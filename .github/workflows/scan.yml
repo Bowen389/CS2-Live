@@ -65,6 +65,7 @@ jobs:
           node test.js
           node test_ui.js
           node test_radar.js
+          node test_research.js
           echo '## 策略自检通过' >> "$GITHUB_STEP_SUMMARY"
           echo '已对照 22 组设定的 498 条历史记录。自检只覆盖历史复算和模拟数据。' >> "$GITHUB_STEP_SUMMARY"
       - name: Build historical example

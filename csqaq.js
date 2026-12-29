@@ -75,11 +75,23 @@ async function main(){
  let breadth;
  try{breadth=await R.sample(request,folder,r.b.date,pause)}
  catch{breadth={count:0,start:r.local,end:C.cn(Date.now()),ref:C.plus(r.b.date,-3),pass:null,status:'快照读写失败'}}
- const monitor={local:r.local,price:r.b.close,hits,breadth,state:R.perspectives([...h,r.b]).state,position:r.levels[0].raw.text};
+ const perspectives=R.perspectives([...h,r.b]);
+ const monitor={local:r.local,price:r.b.close,hits,breadth,state:perspectives.state,position:r.levels[0].raw.text};
+ let researchText;
+ try{
+  const W=require('./research_watch');
+  monitor.research=W.watch([...h,r.b],perspectives.signals,breadth.pass);
+  researchText=W.report(monitor.research);
+  if(monitor.research.now.length)console.log('::notice::研究观察变化，请手动核对 Firepulse：'+monitor.research.now.join('、'));
+ }catch{
+  monitor.research={unavailable:true};
+  researchText='## 研究观察区暂不可用，原策略继续运行\n\n';
+  console.log('::warning::研究观察计算失败');
+ }
  fs.mkdirSync(folder,{recursive:true});
  fs.appendFileSync(folder+'/'+r.b.date+'.jsonl',JSON.stringify(monitor)+'\n');
  if(hits.length)console.log('::notice::接近或触发买卖点，请手动复核 Firepulse');
- const md=R.report(monitor)+summary(r,'CSQAQ 饰品指数 · API 实采',update,L.audit(dir,h))+'\n已收日线 '+h[0].date+' 至 '+h.at(-1).date+'，共 '+h.length+' 根。本报告仅用 CSQAQ 计算，旧站数据仅供对照。\n\n'+note+'\n';
+ const md=R.report(monitor)+researchText+summary(r,'CSQAQ 饰品指数 · API 实采',update,L.audit(dir,h))+'\n已收日线 '+h[0].date+' 至 '+h.at(-1).date+'，共 '+h.length+' 根。本报告仅用 CSQAQ 计算，旧站数据仅供对照。\n\n'+note+'\n';
  fs.mkdirSync('out',{recursive:true});
  fs.writeFileSync('data/csqaq.csv',C.csvOut(h));
  fs.writeFileSync('out/latest.md',md);
