@@ -1,1 +1,2 @@
 {"local":"2026-12-29T08:13:06","price":1414.27,"hits":[],"breadth":{"start":"2026-12-29T08:13:57","end":"2026-12-29T08:14:30","ref":"2026-12-26","count":816,"total":816,"n":0,"up":0,"pass":null,"status":"缺少三天前晚间快照，等待积累"}}
+{"local":"2026-12-29T12:10:03","price":1418.92,"hits":[],"breadth":{"start":"2026-12-29T12:13:50","end":"2026-12-29T12:14:24","ref":"2026-12-26","count":816,"total":816,"n":0,"up":0,"pass":null,"status":"缺少三天前晚间快照，等待积累"},"state":{"pivot":"2026-12-16","age":13,"hi2":1405.47,"trend":true,"accel":false,"previous":"2026-12-19","repeat":false},"position":"维持 B"}
