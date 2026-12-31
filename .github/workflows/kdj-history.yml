@@ -1,0 +1,26 @@
+name: KDJ intraday sample
+on:
+  push:
+    branches: [research/kdj-20270101]
+    paths: [research/hour.js, .github/workflows/kdj-history.yml]
+permissions:
+  contents: read
+concurrency:
+  group: cs2-index-scan
+  cancel-in-progress: false
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node research/hour.js
+        env:
+          CSQAQ_TOKEN: ${{ secrets.LIQUIDITY_TOKEN || secrets.CSQAQ_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kdj-hour
+          path: research/hour.json
+          retention-days: 1
