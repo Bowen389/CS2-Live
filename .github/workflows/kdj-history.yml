@@ -1,8 +1,8 @@
-name: KDJ intraday sample
+name: KDJ bid and ask sample
 on:
   push:
     branches: [research/kdj-20270101]
-    paths: [research/hour.js, .github/workflows/kdj-history.yml]
+    paths: [research/quotes.js, .github/workflows/kdj-history.yml]
 permissions:
   contents: read
 concurrency:
@@ -11,16 +11,17 @@ concurrency:
 jobs:
   history:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 13
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: node research/hour.js
+      - run: node research/quotes.js
         env:
           CSQAQ_TOKEN: ${{ secrets.LIQUIDITY_TOKEN || secrets.CSQAQ_TOKEN }}
       - uses: actions/upload-artifact@v4
         with:
-          name: kdj-hour
-          path: research/hour.json
+          name: kdj-quotes
+          path: research/quotes.json
           retention-days: 1
+
